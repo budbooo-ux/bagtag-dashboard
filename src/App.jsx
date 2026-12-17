@@ -3,7 +3,6 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend, ComposedChart, Area, Line
 } from "recharts";
-import { RAW_ADS, RAW_IG, IG_FOLLOWERS, REFRESH_DATE, DATA_RANGE } from "./data.js";
 
 // ── THEME ─────────────────────────────────────────────────────────────────────
 const C = {
@@ -113,7 +112,9 @@ const ADVICE = [
 ];
 
 // ── MAIN APP ──────────────────────────────────────────────────────────────────
-export default function App() {
+export default function App({ data }) {
+  const { ads: RAW_ADS, ig: RAW_IG, igFollowers: IG_FOLLOWERS,
+          refreshDate: REFRESH_DATE, dataRange: DATA_RANGE, igFollowersAsOf } = data;
   const [tab, setTab]         = useState("overview");
   const [sortKey, setSortKey] = useState("spend");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -284,7 +285,7 @@ export default function App() {
             <KPI label="HLS Est.Buyers" value={f0(est(hlsLc))}      color={C.green}/>
             <KPI label="IG Reach"       value={f0(igReach)}          color={C.cyan}/>
             <KPI label="IG Interactions"value={f0(igInter)}/>
-            <KPI label="IG Followers"   value={f0(IG_FOLLOWERS)}     color={C.green} sub="as of Apr 11"/>
+            <KPI label="IG Followers"   value={f0(IG_FOLLOWERS)}     color={C.green} sub={`as of ${igFollowersAsOf}`}/>
           </div>
         </>}
 
@@ -361,7 +362,7 @@ export default function App() {
             <KPI label="Total Likes"       value={f0(RAW_IG.reduce((s,r)=>s+r.likes,0))}       color={C.red}/>
             <KPI label="Total Saves"       value={f0(RAW_IG.reduce((s,r)=>s+r.saves,0))}       color={C.yellow}/>
             <KPI label="Total Shares"      value={f0(RAW_IG.reduce((s,r)=>s+r.shares,0))}      color={C.green}/>
-            <KPI label="Followers"         value={f0(IG_FOLLOWERS)}                             color={C.green} sub="as of Apr 11"/>
+            <KPI label="Followers"         value={f0(IG_FOLLOWERS)}                             color={C.green} sub={`as of ${igFollowersAsOf}`}/>
           </div>
 
           <Card style={{marginBottom:14}}>
