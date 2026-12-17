@@ -3,7 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend, ComposedChart, Area, Line
 } from "recharts";
-import { RAW_ADS, RAW_IG, IG_FOLLOWERS, REFRESH_DATE, DATA_RANGE } from "./data.js";
+import { RAW_ADS, RAW_IG, IG_FOLLOWERS, IG_FOLLOWERS_AS_OF, IG_DATA_RANGE, REFRESH_DATE, DATA_RANGE } from "./data.js";
 
 // ── THEME ─────────────────────────────────────────────────────────────────────
 const C = {
@@ -277,14 +277,14 @@ export default function App() {
             </ResponsiveContainer>
           </Card>
 
-          <SH icon="🌸" title="Happylifestation Summary"/>
+          <SH icon="🌸" title="Happylifestation Summary" sub={`IG: ${IG_DATA_RANGE}`}/>
           <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))", gap:10}}>
             <KPI label="HLS Ad Spend"   value={fB(hlsSpend)}        color={C.purple}/>
             <KPI label="HLS Clicks"     value={f0(hlsLc)}/>
             <KPI label="HLS Est.Buyers" value={f0(est(hlsLc))}      color={C.green}/>
             <KPI label="IG Reach"       value={f0(igReach)}          color={C.cyan}/>
             <KPI label="IG Interactions"value={f0(igInter)}/>
-            <KPI label="IG Followers"   value={f0(IG_FOLLOWERS)}     color={C.green} sub="as of Apr 11"/>
+            <KPI label="IG Followers"   value={f0(IG_FOLLOWERS)}     color={C.green} sub={`as of ${IG_FOLLOWERS_AS_OF}`}/>
           </div>
         </>}
 
@@ -354,14 +354,15 @@ export default function App() {
 
         {/* ── INSTAGRAM ── */}
         {tab === "instagram" && <>
-          <SH icon="📸" title="Happylifestation IG" sub={DATA_RANGE}/>
+          <SH icon="📸" title="Happylifestation IG" sub={IG_DATA_RANGE}/>
           <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))", gap:10, marginBottom:16}}>
             <KPI label="Total Reach"       value={f0(igReach)}                                  color={C.cyan}/>
             <KPI label="Interactions"      value={f0(igInter)}                                  color={C.purple}/>
             <KPI label="Total Likes"       value={f0(RAW_IG.reduce((s,r)=>s+r.likes,0))}       color={C.red}/>
             <KPI label="Total Saves"       value={f0(RAW_IG.reduce((s,r)=>s+r.saves,0))}       color={C.yellow}/>
             <KPI label="Total Shares"      value={f0(RAW_IG.reduce((s,r)=>s+r.shares,0))}      color={C.green}/>
-            <KPI label="Followers"         value={f0(IG_FOLLOWERS)}                             color={C.green} sub="as of Apr 11"/>
+            <KPI label="New Followers"     value={f0(RAW_IG.reduce((s,r)=>s+(r.nf||0),0))}     color={C.cyan}/>
+            <KPI label="Followers"         value={f0(IG_FOLLOWERS)}                             color={C.green} sub={`as of ${IG_FOLLOWERS_AS_OF}`}/>
           </div>
 
           <Card style={{marginBottom:14}}>
