@@ -4,6 +4,7 @@ import {
   ResponsiveContainer, Legend, ComposedChart, Area, Line
 } from "recharts";
 import { RAW_ADS, RAW_IG, IG_FOLLOWERS, REFRESH_DATE, DATA_RANGE } from "./data.js";
+import { buildAdvice, RULES } from "./advice.js";
 
 // ── THEME ─────────────────────────────────────────────────────────────────────
 const C = {
@@ -76,47 +77,18 @@ const AlertBanner = ({color, icon, title, items}) => (
   </div>
 );
 
-const ADVICE = [
-  {flag:"🔥", title:"Scale: OVAL JP", color:C.green,
-    why:"Apr 10–11: CTR 6.3% · CPC ฿1.57–1.76 — strongest emerging campaign this week",
-    action:"Raise daily budget +50%. Matching Organic JP's CTR at lower CPC. Duplicate adset with 1% LAL from purchasers."},
-  {flag:"🔥", title:"Scale: MN STD TH 2026", color:C.green,
-    why:"Apr 11: CTR 3.3% · CPC ฿1.16 — very efficient Thai market entry",
-    action:"Currently at ฿174/day — push to ฿300/day. Test new creative variants. Add video format."},
-  {flag:"✅", title:"Optimise: TAIPEI TEA", color:C.cyan,
-    why:"Apr 8–11 consistent: CTR 3.2–3.4% · CPC ฿1.80 — best TW campaign by far",
-    action:"Scale to ฿300/day. Add Traditional Chinese copy variant to A/B test. This is your TW anchor."},
-  {flag:"✅", title:"Optimise: Airplane HKG 2026", color:C.cyan,
-    why:"Apr 10–11: CTR 2.8–3.5% · CPC ฿2.83–3.67 — HKG market recovering well",
-    action:"Stable spend efficiency. Test new HKG-specific creative. Try DM objective alongside traffic."},
-  {flag:"⚠️", title:"Watch: Organic JP — CPC spike", color:C.yellow,
-    why:"Apr 10 CPC jumped to ฿5.66, Apr 11 partial ฿9.63 (was ฿1.30 avg all week)",
-    action:"Monitor by evening BKK time. If CPC stays >฿4, reduce budget 20%. Possible audience saturation."},
-  {flag:"🛑", title:"Pause: TW CONVERSION", color:C.red,
-    why:"CTR 1.6–2.2% · CPC ฿3.35–5.45 — Taiwan audience ignores English copy",
-    action:"Pause now. Redirect ฿100/day to TAIPEI TEA. Build new adset with 繁體中文 copy + DM objective."},
-  {flag:"🛑", title:"Pause: ALTITUDE SALE", color:C.red,
-    why:"CTR 0.85% · CPC ฿7.18 — worst efficiency in account, no link intent",
-    action:"Pause immediately. Redistribute ฿86/day to OVAL JP which has 6%+ CTR."},
-  {flag:"🛑", title:"Pause: OV Thailand 2026 V1 PROFILE", color:C.red,
-    why:"CTR 0.51% · CPC ฿8.44 — profile objective not generating clicks",
-    action:"Pause. If retrying TH audience, use traffic objective + new 2026 creative."},
-  {flag:"🆕", title:"New: OVAL JP Retargeting", color:C.purple,
-    why:"OVAL JP now at 6.3% CTR — a warm engaged audience exists, capture before they cool",
-    action:"Retargeting adset: OVAL JP engagers 7D + LP visitors 14D · Same product creative · ฿150/day."},
-  {flag:"🆕", title:"New: Taiwan TC Creative (from TAIPEI TEA)", color:C.purple,
-    why:"TAIPEI TEA works visually but English copy limits TW conversion ceiling",
-    action:"Duplicate TAIPEI TEA · Replace caption with 繁體中文 · DM objective · ฿200/day · Run parallel A/B."},
-  {flag:"📸", title:"IG: Post a Reel today", color:C.yellow,
-    why:"Apr 9 best day: 19,936 reach + 31 saves. Apr 10 dipped to 16,252 — need content to sustain momentum",
-    action:"Post product demo Reel today. Saves trending up (27 on Apr 10). Pin best-performing post. 5–7x/week cadence."},
-];
+const TIER_STYLE = {
+  scale:    {color:C.green,  label:"Scale"},
+  optimise: {color:C.cyan,   label:"Optimise"},
+  watch:    {color:C.yellow, label:"Watch"},
+  pause:    {color:C.red,    label:"Pause"},
+  ig:       {color:C.purple, label:"Instagram"},
+};
 
 // ── MAIN APP ──────────────────────────────────────────────────────────────────
 export default function App() {
   const [tab, setTab]         = useState("overview");
   const [sortKey, setSortKey] = useState("spend");
-  const [mobileMenu, setMobileMenu] = useState(false);
 
   const bagAds = RAW_ADS.filter(r => r.account === "BagTagBKK");
   const hlsAds = RAW_ADS.filter(r => r.account === "HLS");
@@ -169,14 +141,14 @@ export default function App() {
   const pauseList = campaigns.filter(c => c.rank===0 && c.spend>0);
   const watchList = campaigns.filter(c => c.rank===1);
 
+  const advice = useMemo(() => buildAdvice(bagAds, RAW_IG), []);
+
   const TABS = [
     {id:"overview",  label:"📊 Overview"},
     {id:"campaigns", label:"🎯 Campaigns"},
     {id:"instagram", label:"📸 Instagram"},
     {id:"advice",    label:"💡 Advice"},
   ];
-
-  const gotoTab = (id) => { setTab(id); setMobileMenu(false); };
 
   return (
     <div style={{fontFamily:"'IBM Plex Mono', monospace", background:C.bg, minHeight:"100vh", color:C.text}}>
@@ -206,15 +178,15 @@ export default function App() {
         </div>
       </div>
 
-      {/* TABS — desktop */}
-      <div style={{borderBottom:`1px solid ${C.border}`, display:"flex", paddingLeft:20,
+      {/* TABS — scroll sideways on narrow screens */}
+      <div style={{borderBottom:`1px solid ${C.border}`, display:"flex", paddingLeft:4,
         overflowX:"auto", background:C.surface}}>
         {TABS.map(t => (
-          <button key={t.id} onClick={() => gotoTab(t.id)}
+          <button key={t.id} onClick={() => setTab(t.id)}
             style={{background:"transparent", border:"none",
               borderBottom:`2px solid ${tab===t.id ? C.cyan : "transparent"}`,
               color:tab===t.id ? C.cyan : C.muted,
-              padding:"11px 16px", fontSize:11, fontWeight:700,
+              padding:"11px 10px", fontSize:11, fontWeight:700,
               cursor:"pointer", letterSpacing:0.8, whiteSpace:"nowrap",
               transition:"color 0.2s"}}>
             {t.label}
@@ -238,12 +210,15 @@ export default function App() {
             <KPI label="Impressions"  value={f0(totalImp)}/>
           </div>
 
-          {/* Today alert */}
-          <div style={{background:`${C.yellow}12`, border:`1px solid ${C.yellow}40`,
-            borderRadius:10, padding:"10px 16px", marginBottom:16,
-            fontSize:11, color:C.yellow, lineHeight:1.6}}>
-            ⚠️ <strong>ALERT Apr 11:</strong> Organic JP CPC spiked to ฿9.63 (avg was ฿1.30 all week). Monitor by 6pm BKK — if still above ฿4, reduce budget 20%.
-          </div>
+          {/* CPC spike alerts, from the advice engine */}
+          {advice.spikes.map(c => (
+            <div key={c.campaign} style={{background:`${C.yellow}12`, border:`1px solid ${C.yellow}40`,
+              borderRadius:10, padding:"10px 16px", marginBottom:16,
+              fontSize:11, color:C.yellow, lineHeight:1.6}}>
+              ⚠️ <strong>CPC spike: {c.campaign}</strong> at ฿{c.recent.cpc.toFixed(2)} over the last 2 days (range average ฿{c.cpc.toFixed(2)}).
+              {" "}If it stays above ฿{RULES.optimise.cpc} another day, cut the budget about 20%.
+            </div>
+          ))}
 
           <Card style={{marginBottom:14}}>
             <SH icon="📈" title="Daily Spend vs Estimated Buyers"/>
@@ -398,18 +373,32 @@ export default function App() {
         {/* ── ADVICE ── */}
         {tab === "advice" && <>
           <SH icon="💡" title="Campaign Recommendations" sub={`Based on ${DATA_RANGE}`}/>
-          {ADVICE.map((item,i) => (
-            <Card key={i} style={{marginBottom:10, display:"flex", gap:14, alignItems:"flex-start"}}>
-              <div style={{fontSize:22, flexShrink:0, paddingTop:2}}>{item.flag}</div>
-              <div style={{flex:1}}>
-                <div style={{fontWeight:700, color:item.color, fontSize:13, marginBottom:4}}>{item.title}</div>
-                <div style={{fontSize:11, color:C.muted, marginBottom:6, lineHeight:1.7}}>{item.why}</div>
-                <div style={{fontSize:11, color:C.text, lineHeight:1.7,
-                  background:`${item.color}10`, border:`1px solid ${item.color}25`,
-                  borderRadius:6, padding:"6px 10px"}}>→ {item.action}</div>
-              </div>
-            </Card>
-          ))}
+          <div style={{display:"flex", gap:6, flexWrap:"wrap", marginBottom:8}}>
+            {["scale","optimise","watch","pause"].map(t => (
+              <Pill key={t} label={`${TIER_STYLE[t].label}: ${advice.counts[t]}`} color={TIER_STYLE[t].color}/>
+            ))}
+          </div>
+          <div style={{fontSize:10, color:C.muted, marginBottom:14, lineHeight:1.6}}>
+            Built from the data with the Campaigns tab rules: Scale = CTR ≥ {fP(RULES.scale.ctr)} and CPC &lt; ฿{RULES.scale.cpc} ·
+            Optimise = CTR ≥ {fP(RULES.optimise.ctr)} and CPC &lt; ฿{RULES.optimise.cpc} ·
+            Pause = CTR &lt; {fP(RULES.pause.ctr)} or CPC &gt; ฿{RULES.pause.cpc} · everything else is Watch.
+            CTR here is link clicks ÷ impressions.
+          </div>
+          {advice.cards.map((item,i) => {
+            const color = TIER_STYLE[item.tier].color;
+            return (
+              <Card key={i} style={{marginBottom:10, display:"flex", gap:14, alignItems:"flex-start"}}>
+                <div style={{fontSize:22, flexShrink:0, paddingTop:2}}>{item.flag}</div>
+                <div style={{flex:1, minWidth:0}}>
+                  <div style={{fontWeight:700, color, fontSize:13, marginBottom:4, overflowWrap:"anywhere"}}>{item.title}</div>
+                  <div style={{fontSize:11, color:C.muted, marginBottom:6, lineHeight:1.7}}>{item.why}</div>
+                  <div style={{fontSize:11, color:C.text, lineHeight:1.7,
+                    background:`${color}10`, border:`1px solid ${color}25`,
+                    borderRadius:6, padding:"6px 10px"}}>→ {item.action}</div>
+                </div>
+              </Card>
+            );
+          })}
         </>}
 
       </div>
